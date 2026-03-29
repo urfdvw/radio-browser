@@ -420,11 +420,117 @@
       cursor: not-allowed;
       opacity: 0.8;
     }
+
+    /* ── Mobile Tabs ─────────────────────────────────────── */
+
+    .mobile-tabs {
+      display: none;
+    }
+
+    /* ── Mobile Responsive ───────────────────────────────── */
+
+    .is-mobile html, .is-mobile body {
+      overflow: hidden;
+    }
+
+    .is-mobile .mobile-tabs {
+      display: flex;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      height: 44px;
+      background: #ffffff;
+      border-bottom: 2px solid #e5e7eb;
+    }
+
+    .is-mobile .mobile-tab {
+      flex: 1;
+      border: none;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: #6b7280;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+      margin-bottom: -2px;
+    }
+    .is-mobile .mobile-tab.active {
+      color: #2563eb;
+      border-bottom-color: #2563eb;
+    }
+
+    .is-mobile .page {
+      flex-direction: column;
+      height: 100vh;
+      padding-top: 44px;
+    }
+
+    /* Tab panel visibility */
+    .is-mobile .page[data-tab="0"] .left-panel  { display: flex; }
+    .is-mobile .page[data-tab="0"] .right-panel { display: none; }
+    .is-mobile .page[data-tab="1"] .left-panel  { display: none; }
+    .is-mobile .page[data-tab="1"] .right-panel { display: flex; }
+
+    .is-mobile .left-panel {
+      width: 100%;
+      height: 100%;
+      border-right: none;
+    }
+
+    .is-mobile .right-panel {
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    /* Tab 2: preview on top, card below */
+    .is-mobile .preview-panel {
+      order: 1;
+      border-top: none;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .is-mobile .card-wrapper {
+      order: 2;
+      flex: none;
+      height: auto;
+      padding: 20px 24px 8px;
+      justify-content: center;
+    }
+
+    .is-mobile .card {
+      width: min(55vw, 200px);
+      height: auto;
+    }
+
+    .is-mobile .save-row {
+      order: 3;
+      padding-bottom: 24px;
+    }
   </style>
-  <script type="module" crossorigin src="./assets/main-DwCtZ0hC.js"></script>
+  <script type="module" crossorigin src="./assets/main-fHF58wPk.js"></script>
 </head>
 <body>
-  <div class="page">
+  <script>
+    const isMobile = navigator.userAgentData
+      ? navigator.userAgentData.mobile
+      : /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    console.log('userAgentData.mobile:', navigator.userAgentData?.mobile, '| isMobile:', isMobile);
+    if (isMobile) {
+      document.documentElement.classList.add('is-mobile');
+    }
+  </script>
+  <div id="mobileTabs" class="mobile-tabs">
+    <button class="mobile-tab active" data-tab="0">Search</button>
+    <button class="mobile-tab" data-tab="1">Preview &amp; Card</button>
+  </div>
+
+  <div class="page" data-tab="0">
 
     <!-- ── Left 60% ── -->
     <div class="left-panel">
@@ -527,5 +633,28 @@
     </div>
   </div>
 
+  <script>
+    (function () {
+      const page = document.querySelector('.page');
+      const tabs = document.querySelectorAll('.mobile-tab');
+      const mq = { matches: document.documentElement.classList.contains('is-mobile') };
+
+      function switchTab(index) {
+        page.dataset.tab = String(index);
+        tabs.forEach(function (t, i) { t.classList.toggle('active', i === index); });
+      }
+
+      tabs.forEach(function (tab, i) {
+        tab.addEventListener('click', function () { switchTab(i); });
+      });
+
+      // Auto-switch to Preview & Card tab when a station row is clicked
+      document.getElementById('resultsList').addEventListener('click', function (e) {
+        if (mq.matches && e.target.closest('.result-row')) {
+          switchTab(1);
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
