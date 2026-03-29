@@ -352,6 +352,46 @@
     .save-btn:hover { background: #1d4ed8; }
     .save-btn:disabled { background: #93c5fd; cursor: not-allowed; }
 
+    /* ── Font size controls ──────────────────────────────── */
+
+    .save-options-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 12px;
+    }
+
+    .font-size-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .font-size-btn {
+      width: 26px;
+      height: 26px;
+      border: 1px solid #e5e7eb;
+      border-radius: 5px;
+      background: #f9fafb;
+      color: #374151;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s;
+    }
+    .font-size-btn:hover { background: #e5e7eb; }
+
+    .font-size-label {
+      font-size: 11px;
+      color: #6b7280;
+      min-width: 30px;
+      text-align: center;
+    }
+
     /* ── Preview Panel ───────────────────────────────────── */
 
     .preview-panel {
@@ -599,13 +639,20 @@
       </div>
 
       <div class="save-row">
-        <div class="qr-mode-toggle">
-          <label class="qr-mode-label">
-            <input type="radio" name="qrMode" value="json" checked /> JSON
-          </label>
-          <label class="qr-mode-label">
-            <input type="radio" name="qrMode" value="url" /> URL only
-          </label>
+        <div class="save-options-row">
+          <div class="qr-mode-toggle">
+            <label class="qr-mode-label">
+              <input type="radio" name="qrMode" value="json" checked /> JSON
+            </label>
+            <label class="qr-mode-label">
+              <input type="radio" name="qrMode" value="url" /> URL only
+            </label>
+          </div>
+          <div class="font-size-controls">
+            <button id="fontDecBtn" class="font-size-btn" type="button">−</button>
+            <span id="fontSizeLabel" class="font-size-label">100%</span>
+            <button id="fontIncBtn" class="font-size-btn" type="button">+</button>
+          </div>
         </div>
         <button id="saveBtn" class="save-btn">Save as Image</button>
       </div>
@@ -638,6 +685,30 @@
       const page = document.querySelector('.page');
       const tabs = document.querySelectorAll('.mobile-tab');
       const mq = { matches: document.documentElement.classList.contains('is-mobile') };
+
+      // Font size controls
+      let fontScale = 1;
+      const STEP = 0.1;
+      const MIN = 0.5;
+      const MAX = 2.0;
+      const cardName = document.getElementById('cardName');
+      const cardDesc = document.getElementById('cardDescription');
+      const fontLabel = document.getElementById('fontSizeLabel');
+
+      function applyFontScale() {
+        cardName.style.fontSize = Math.round(24 * fontScale) + 'px';
+        cardDesc.style.fontSize = Math.round(18 * fontScale) + 'px';
+        fontLabel.textContent = Math.round(fontScale * 100) + '%';
+      }
+
+      document.getElementById('fontIncBtn').addEventListener('click', function () {
+        fontScale = Math.min(MAX, Math.round((fontScale + STEP) * 10) / 10);
+        applyFontScale();
+      });
+      document.getElementById('fontDecBtn').addEventListener('click', function () {
+        fontScale = Math.max(MIN, Math.round((fontScale - STEP) * 10) / 10);
+        applyFontScale();
+      });
 
       function switchTab(index) {
         page.dataset.tab = String(index);
