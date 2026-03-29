@@ -325,6 +325,7 @@ async function updateCard() {
 
     const qrMode = document.querySelector('input[name="qrMode"]:checked')?.value ?? 'json';
     const qrData = qrMode === 'url' ? (url || '') : JSON.stringify({ name: name || '', url: url || '' });
+    console.log('QR data:', qrData);
     try {
       const dataUrl = await QRCode.toDataURL(qrData, {
         width: 240,
